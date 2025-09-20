@@ -56,7 +56,45 @@ case_capim/
 │   ├── index.html            # Dashboard principal
 │   ├── app.js                # Lógica JavaScript
 │   └── styles.css            # Estilos CSS
-└── 📋 sql/                    # Scripts SQL
+├── 📋 sql/                    # Scripts SQL
+├── 🚀 Scripts Principais      # Scripts essenciais
+│   ├── start_dashboard.py    # Iniciar sistema completo
+│   ├── run_analysis.py       # Processar dados
+│   ├── setup.py              # Configuração automática
+│   └── config.py             # Configurações
+└── 📚 Documentação
+    ├── README.md              # Visão geral
+    └── DOCUMENTAÇÃO_COMPLETA.md # Documentação detalhada
+```
+
+---
+
+## 🚀 Scripts Principais
+
+### Scripts Essenciais (manter)
+- **`start_dashboard.py`**: Inicia o sistema completo (API + Dashboard)
+- **`run_analysis.py`**: Processa dados e cria modelo unificado
+- **`setup.py`**: Configuração automática do projeto
+- **`config.py`**: Configurações do banco de dados e aplicação
+
+### Scripts Removidos (não necessários)
+- ~~`debug_integrator.py`~~ - Script de debug para desenvolvimento
+- ~~`run_without_database.py`~~ - Versão alternativa sem banco (redundante)
+- ~~`test_api.py`~~ - Script de teste da API
+- ~~`test_setup.py`~~ - Script de teste de configuração
+- ~~`test_sqlite_setup.py`~~ - Script de teste do SQLite
+- ~~`test_static_dashboard.py`~~ - Script de teste do dashboard
+
+### Como Usar os Scripts
+```bash
+# 1. Configuração inicial (opcional)
+python setup.py
+
+# 2. Processar dados
+python run_analysis.py
+
+# 3. Iniciar sistema completo
+python start_dashboard.py
 ```
 
 ---
@@ -182,19 +220,6 @@ GROUP BY strftime('%Y-%m', registration_date)
 ORDER BY mes;
 ```
 
-### Performance Regional
-```sql
-SELECT 
-    region,
-    COUNT(*) as total_clinicas,
-    COUNT(CASE WHEN converted_to_subscription = 1 THEN 1 END) as conversoes,
-    ROUND(COUNT(CASE WHEN converted_to_subscription = 1 THEN 1 END) * 100.0 / COUNT(*), 2) as taxa_conversao
-FROM unified_clinic_model
-WHERE is_eligible_for_analysis = 1
-GROUP BY region
-ORDER BY taxa_conversao DESC;
-```
-
 ### Análise de Engajamento
 ```sql
 SELECT 
@@ -209,34 +234,6 @@ ORDER BY total_clinicas DESC;
 ```
 
 ---
-
-## 🛠️ Solução de Problemas
-
-### ❌ Erro: "módulo não encontrado"
-```bash
-# Verificar se ambiente virtual está ativo
-venv\Scripts\activate  # Windows
-source venv/bin/activate  # Linux/Mac
-```
-
-### ❌ Dashboard não carrega
-- Verificar se API está rodando: `http://localhost:8000`
-- Abrir console do navegador (F12) para ver erros
-- Verificar se arquivo `dashboard/index.html` existe
-
-### ❌ Dados não aparecem
-- Verificar se processamento foi executado: `python run_analysis.py`
-- Verificar se banco de dados existe: `data/capim_analysis.db`
-- Verificar logs: `data_processing.log`
-
-### ❌ API não responde
-```bash
-# Verificar se porta 8000 está livre
-netstat -an | findstr :8000
-
-# Reiniciar API
-python api/main.py
-```
 
 ---
 
@@ -280,8 +277,6 @@ python api/main.py
 
 ---
 
-## 📞 Suporte e Contato
-
 ### 📋 Checklist de Verificação
 - [ ] Python 3.8+ instalado
 - [ ] Ambiente virtual ativado
@@ -298,7 +293,7 @@ python api/main.py
 ### 📚 Documentação Adicional
 - **API Docs**: `http://localhost:8000/docs`
 - **Código Fonte**: Comentários inline
-- **Modelo de Dados**: `DATA_MODEL_DOCUMENTATION.md`
+- **Documentação Completa**: `DOCUMENTAÇÃO_COMPLETA.md`
 
 ---
 
