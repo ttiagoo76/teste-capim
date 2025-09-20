@@ -1,35 +1,63 @@
-# Projeto de Análise de Dados Capim
+# 📊 Capim - Dashboard de Análise de Clínicas
 
-## Visão Geral
-Este projeto analisa dados de aquisição de clínicas para a Capim, focando na conversão do período de teste e métricas de assinatura.
+Sistema completo de análise de dados de aquisição de clínicas para a Capim, focado na conversão do período de teste e métricas de assinatura.
 
-## Fontes de Dados
-- **Clínicas**: Informações sobre clínicas registradas e timestamps importantes (teste, credenciamento)
-- **Assinaturas**: Dados de esquema de pagamento recorrente com datas de início/fim
-- **Atividades**: Todas as atividades realizadas pelas clínicas durante o período de teste
+## 🚀 Início Rápido
 
-## Requisitos Principais
-- Excluir grandes redes/franquias (business_segmentation, is_chain_clinic)
-- Rastrear marcos da jornada da clínica (registro, teste, credenciamento, assinatura, cancelamento)
-- Suportar análises de aquisição e dashboards
-- Monitorar métricas de aquisição de clínicas semanal/mensal
-
-## Estrutura do Projeto
-```
-case_capim/
-├── data/                    # Arquivos de dados brutos
-├── src/                     # Código fonte Python
-│   ├── data_processing/     # Scripts de integração de dados
-│   ├── models/             # Modelos de dados e schemas
-│   └── utils/              # Funções utilitárias
-├── sql/                    # Scripts SQL e migrações
-├── dashboard/              # Dashboard HTML/CSS/JS
-└── docs/                   # Documentação
+### 1. Instalar Dependências
+```bash
+cd case_capim
+python -m venv venv
+venv\Scripts\activate  # Windows
+pip install -r requirements.txt
 ```
 
-## Instruções de Configuração
-1. Instalar dependências Python: `pip install -r requirements.txt`
-2. Configurar banco de dados SQLite (sem instalação necessária)
-3. Executar scripts de processamento de dados
-4. Iniciar a API: `python api/main.py`
-5. Abrir o dashboard: `dashboard/index.html` no navegador
+### 2. Processar Dados
+```bash
+python run_analysis.py
+```
+
+### 3. Iniciar Sistema
+```bash
+python start_dashboard.py
+```
+
+**✅ Pronto!** Acesse o dashboard em `http://localhost:3000`
+
+## 📋 Funcionalidades
+
+- **📊 Dashboard Interativo**: Métricas em tempo real
+- **🏥 Gestão de Clínicas**: Lista, busca e filtros
+- **📈 Análises Avançadas**: Tendências e insights
+- **🔄 Processamento Automático**: Integração de dados
+- **📱 Interface Responsiva**: Funciona em qualquer dispositivo
+
+## 📊 Dados Analisados
+
+- **2.219 clínicas** (agosto-setembro 2023)
+- **18.4% taxa de conversão**
+- **382 clínicas convertidas**
+- **1.070 clínicas com atividade**
+
+## 🔧 Tecnologias
+
+- **Backend**: Python + FastAPI + SQLite
+- **Frontend**: HTML + CSS + JavaScript + Chart.js
+- **Processamento**: Pandas + SQLAlchemy
+- **Visualização**: Chart.js + Tailwind CSS
+
+## 📚 Documentação Completa
+
+Para informações detalhadas sobre configuração, modelo de dados e uso avançado, consulte:
+
+**[📖 DOCUMENTAÇÃO_COMPLETA.md](DOCUMENTAÇÃO_COMPLETA.md)**
+
+## 🆘 Suporte
+
+- **API Docs**: `http://localhost:8000/docs`
+- **Logs**: `data_processing.log`
+- **Console**: F12 no navegador
+
+---
+
+*Projeto desenvolvido para análise de dados de aquisição de clínicas Capim*
