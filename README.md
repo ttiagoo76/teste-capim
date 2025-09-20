@@ -52,12 +52,4 @@ Para informações detalhadas sobre configuração, modelo de dados e uso avanç
 
 **[📖 DOCUMENTAÇÃO_COMPLETA.md](DOCUMENTAÇÃO_COMPLETA.md)**
 
-## 🆘 Suporte
-
-- **API Docs**: `http://localhost:8000/docs`
-- **Logs**: `data_processing.log`
-- **Console**: F12 no navegador
-
----
-
 *Projeto desenvolvido para análise de dados de aquisição de clínicas Capim*
