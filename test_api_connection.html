@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .loading { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>API Connection Test</h1>
+    <div id="results"></div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'loading') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = message;
+            resultsDiv.appendChild(div);
+        }
+        
+        async function testAPI() {
+            addResult('Testing API connection...', 'loading');
+            
+            try {
+                // Test health endpoint
+                addResult('Testing /health endpoint...', 'loading');
+                const healthResponse = await fetch('http://localhost:8000/health');
+                const healthData = await healthResponse.json();
+                addResult(`✅ Health check passed: ${JSON.stringify(healthData, null, 2)}`, 'success');
+                
+                // Test summary endpoint
+                addResult('Testing /api/summary endpoint...', 'loading');
+                const summaryResponse = await fetch('http://localhost:8000/api/summary');
+                const summaryData = await summaryResponse.json();
+                addResult(`✅ Summary data loaded: ${JSON.stringify(summaryData, null, 2)}`, 'success');
+                
+                // Test monthly metrics
+                addResult('Testing /api/metrics/monthly endpoint...', 'loading');
+                const monthlyResponse = await fetch('http://localhost:8000/api/metrics/monthly');
+                const monthlyData = await monthlyResponse.json();
+                addResult(`✅ Monthly metrics loaded: ${JSON.stringify(monthlyData.slice(0, 3), null, 2)}...`, 'success');
+                
+                // Test regional metrics
+                addResult('Testing /api/metrics/regional endpoint...', 'loading');
+                const regionalResponse = await fetch('http://localhost:8000/api/metrics/regional');
+                const regionalData = await regionalResponse.json();
+                addResult(`✅ Regional metrics loaded: ${JSON.stringify(regionalData, null, 2)}`, 'success');
+                
+                addResult('🎉 All API tests passed! The dashboard should work now.', 'success');
+                
+            } catch (error) {
+                addResult(`❌ API test failed: ${error.message}`, 'error');
+                addResult(`Error details: ${JSON.stringify(error, null, 2)}`, 'error');
+            }
+        }
+        
+        // Run tests when page loads
+        testAPI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capim - Dashboard de Análise de Clínicas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="logo">Capim</h1>
+                <p class="logo-subtitle">Análise de Clínicas</p>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="menu-item" data-page="clinics">
+                    <i class="fas fa-users"></i>
+                    <span>Clínicas</span>
+                </li>
+                <li class="menu-item" data-page="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Análises</span>
+                </li>
+                <!-- <li class="menu-item" data-page="advanced-analytics">
+                    <i class="fas fa-brain"></i>
+                    <span>Análises Avançadas</span>
+                </li> -->
+                <li class="menu-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="last-update">
+                    Última atualização: <span id="last-update"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard de Aquisição de Clínicas</h1>
+                    <p class="page-subtitle">Monitore registros, períodos de teste e conversões de clínicas</p>
+                </div>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-info">
+                                <p class="metric-title">Total de Clínicas</p>
+                                <p class="metric-value" id="total-clinics">-</p>
+                                <p class="metric-subtitle" id="eligible-clinics">-</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-info">
+                                <p class="metric-title">Taxa de Churn</p>
+                                <p class="metric-value" id="churn-rate">-</p>
+                                <p class="metric-subtitle" id="cancelled-subscriptions">-</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-info">
+                                <p class="metric-title">Conversões</p>
+                                <p class="metric-value" id="conversions">-</p>
+                                <p class="metric-subtitle" id="conversion-rate">-</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-content">
+                            <div class="metric-info">
+                                <p class="metric-title">Assinaturas Ativas</p>
+                                <p class="metric-value" id="active-subscriptions">-</p>
+                                <p class="metric-subtitle">Pagando atualmente</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i class="fas fa-trending-up"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Aquisição Mensal</h3>
+                        <canvas id="monthly-chart" width="400" height="300"></canvas>
+                    </div>
+
+                </div>
+
+                <!-- Status Breakdown -->
+                <div class="status-grid">
+                    <div class="status-card">
+                        <h3 class="status-title">Status dos Testes</h3>
+                        <div class="status-list">
+                            <div class="status-item">
+                                <div class="status-indicator yellow"></div>
+                                <span class="status-label">Não Iniciado</span>
+                                <span class="status-value" id="not-started-trials">-</span>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator blue"></div>
+                                <span class="status-label">Ativo</span>
+                                <span class="status-value" id="active-trials-status">-</span>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-indicator green"></div>
+                                <span class="status-label">Concluído</span>
+                                <span class="status-value" id="completed-trials-status">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="status-card">
+                        <h3 class="status-title">Resumo de Atividades</h3>
+                        <div class="activity-stats">
+                            <div class="activity-item">
+                                <span class="activity-label">Clínicas com Atividade</span>
+                                <span class="activity-value" id="clinics-with-activity">-</span>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-label">Média de Atividades/Clínica</span>
+                                <span class="activity-value" id="avg-activities">-</span>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-label">Média de Atividades Válidas</span>
+                                <span class="activity-value" id="avg-valid-activities">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="status-card">
+                        <h3 class="status-title">Ações Rápidas</h3>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary">Exportar Dados</button>
+                            <button class="btn btn-secondary">Gerar Relatório</button>
+                            <button class="btn btn-secondary">Ver Detalhes</button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+
+            <!-- Clinics Page -->
+            <div id="clinics-page" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Clínicas</h1>
+                    <p class="page-subtitle">Gerencie e monitore dados das clínicas</p>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="filters-card">
+                    <div class="filters-content">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="clinic-search" placeholder="Buscar clínicas..." class="search-input">
+                        </div>
+                        
+                        <div class="filters-row">
+                            <select id="status-filter" class="filter-select">
+                                <option value="all">Todos os Status de Teste</option>
+                                <option value="not_started">Não Iniciado</option>
+                                <option value="active">Ativo</option>
+                                <option value="completed">Concluído</option>
+                            </select>
+                            
+                            <select id="subscription-filter" class="filter-select">
+                                <option value="all">Todos os Status de Assinatura</option>
+                                <option value="active">Ativa</option>
+                                <option value="cancelled">Cancelada</option>
+                                <option value="none">Sem Assinatura</option>
+                            </select>
+                            
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-filter"></i>
+                                Mais Filtros
+                            </button>
+                            
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Exportar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clinics Table -->
+                <div class="table-card">
+                    <div class="table-container">
+                        <table class="clinics-table">
+                            <thead>
+                                <tr>
+                                    <th>Clínica</th>
+                                    <th>Localização</th>
+                                    <th>Registro</th>
+                                    <th>Status do Teste</th>
+                                    <th>Assinatura</th>
+                                    <th>Atividades</th>
+                                    <th>Conversão</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clinics-table-body">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div id="no-clinics" class="no-data" style="display: none;">
+                        <p>Nenhuma clínica encontrada com os critérios selecionados.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analytics-page" class="page">
+                <div class="page-header">
+                    <div class="page-header-content">
+                        <div>
+                            <h1 class="page-title">Análises</h1>
+                            <p class="page-subtitle">Análise detalhada das métricas de aquisição de clínicas</p>
+                        </div>
+                        
+                        <div class="page-actions">
+                            <select id="time-range" class="filter-select">
+                                <option value="3months">Últimos 3 meses</option>
+                                <option value="6months" selected>Últimos 6 meses</option>
+                                <option value="1year">Último ano</option>
+                            </select>
+                            
+                            <button id="refresh-data" class="btn btn-secondary">
+                                <i class="fas fa-sync-alt"></i>
+                                Atualizar
+                            </button>
+                            
+                            <button class="btn btn-primary">
+                                <i class="fas fa-download"></i>
+                                Exportar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversion Trend Chart -->
+                <div class="chart-card large">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Tendência da Taxa de Conversão</h3>
+                    </div>
+                    <canvas id="conversion-trend-chart" width="800" height="280"></canvas>
+                </div>
+
+                <!-- Regional and Activity Charts -->
+                <div class="charts-grid">
+
+                    <div class="chart-card">
+                        <h3 class="chart-title">Distribuição de Atividades</h3>
+                        <canvas id="activity-breakdown-chart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+
+                <!-- Predictive Metrics -->
+                <div class="charts-grid">
+
+                    <!-- <div class="chart-card">
+                        <h3 class="chart-title">Métricas Preditivas</h3>
+                        <canvas id="predictive-metrics-chart" width="400" height="300"></canvas>
+                    </div> -->
+                </div>
+
+                <!-- Conversion Speed and Insights -->
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h3 class="insight-title">Distribuição da Velocidade de Conversão</h3>
+                        <div id="conversion-speed-bars">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <h3 class="insight-title">Insights Principais</h3>
+                        <div class="insights-list">
+                            <div class="insight-item success">
+                                <div class="insight-indicator"></div>
+                                <div class="insight-content">
+                                    <p class="insight-title-text">Melhoria na Taxa de Conversão</p>
+                                    <p class="insight-description">Setembro mostrou um aumento de 56% na taxa de conversão comparado a agosto.</p>
+                                </div>
+                            </div>
+
+                            <div class="insight-item warning">
+                                <div class="insight-indicator"></div>
+                                <div class="insight-content">
+                                    <p class="insight-title-text">Oportunidade Regional</p>
+                                    <p class="insight-description">A região Norte apresenta as menores taxas de conversão e pode precisar de estratégias direcionadas.</p>
+                                </div>
+                            </div>
+
+                            <div class="insight-item info">
+                                <div class="insight-indicator"></div>
+                                <div class="insight-content">
+                                    <p class="insight-title-text">Conversores Rápidos</p>
+                                    <p class="insight-description">35% das clínicas convertem na primeira semana de teste.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Analytics Page -->
+            <!-- <div id="advanced-analytics-page" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Análises Avançadas</h1>
+                    <p class="page-subtitle">Análises preditivas e insights avançados</p>
+                </div>
+                <div class="coming-soon">
+                    <i class="fas fa-brain"></i>
+                    <h2>Em Breve</h2>
+                    <p>Análises avançadas com machine learning e predições serão implementadas em breve.</p>
+                </div>
+            </div> -->
+
+            <!-- Settings Page -->
+            <div id="settings-page" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Configurações</h1>
+                    <p class="page-subtitle">Configure as preferências do sistema</p>
+                </div>
+                <div class="coming-soon">
+                    <i class="fas fa-cog"></i>
+                    <h2>Em Breve</h2>
+                    <p>Configurações do sistema serão implementadas em breve.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Carregando dados...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

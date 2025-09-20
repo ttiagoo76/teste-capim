@@ -1,0 +1,20 @@
+{
+  "total_clinics": 2219,
+  "eligible_for_analysis": 2076,
+  "chain_clinics_excluded": 143,
+  "trial_stats": {
+    "not_started": 63,
+    "active": 35,
+    "completed": 2121
+  },
+  "SUBSCRIPTION_STATS": {
+    "has_subscription": 382,
+    "active_subscriptions": 338,
+    "conversion_rate": 0.18400770712909442
+  },
+  "activity_stats": {
+    "clinics_with_activity": 1070,
+    "avg_activities_per_clinic": 6.2825597115817935,
+    "avg_valid_activities_per_clinic": 3.7133844073907167
+  }
+}
