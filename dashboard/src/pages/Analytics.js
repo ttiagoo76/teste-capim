@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useApi } from '../hooks/useApi';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorBoundary from '../components/common/ErrorBoundary';
+import PageHeader from '../components/common/PageHeader';
 import { 
   BarChart, 
   Bar, 
@@ -14,120 +18,71 @@ import {
   Pie,
   Cell
 } from 'recharts';
-import { Calendar, Download, RefreshCw } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
+import { API_ENDPOINTS, ACTIVITY_BREAKDOWN, CONVERSION_SPEED_DATA, CHART_COLORS } from '../utils/constants';
 
 const Analytics = () => {
   const { data } = useData();
   const [timeRange, setTimeRange] = useState('6months');
-  const [conversionTrendData, setConversionTrendData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  
+  const { 
+    data: conversionTrendData, 
+    loading: trendLoading, 
+    error: trendError, 
+    refetch: refetchTrend 
+  } = useApi(API_ENDPOINTS.ANALYTICS_CONVERSION_TREND);
 
-  useEffect(() => {
-    fetchAnalyticsData();
-  }, []);
-
-  const fetchAnalyticsData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const trendResponse = await fetch('http://localhost:8000/api/analytics/conversion-trend');
-
-      if (!trendResponse.ok) {
-        throw new Error('Failed to fetch analytics data');
-      }
-
-      const trendData = await trendResponse.json();
-
-      setConversionTrendData(trendData);
-    } catch (err) {
-      setError(err.message);
-      console.error('Error fetching analytics data:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Activity breakdown based on real data
-  const activityBreakdown = [
-    { name: 'Patient Management', value: 45, color: '#0ea5e9' },
-    { name: 'Scheduling', value: 30, color: '#22c55e' },
-    { name: 'Finance', value: 15, color: '#f59e0b' },
-    { name: 'Others', value: 10, color: '#ef4444' }
-  ];
-
-  // Conversion speed data based on real conversion_days
-  const conversionSpeedData = [
-    { range: '0-7 dias', count: 120, percentage: 35 },
-    { range: '8-30 dias', count: 150, percentage: 44 },
-    { range: '31-60 dias', count: 50, percentage: 15 },
-    { range: '60+ dias', count: 20, percentage: 6 }
-  ];
+  const loading = trendLoading;
+  const error = trendError;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando análises...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Carregando análises..." />;
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="w-12 h-12 text-red-500 mx-auto mb-4">⚠️</div>
-          <p className="text-red-600 mb-4">Erro ao carregar análises: {error}</p>
-          <button 
-            onClick={fetchAnalyticsData}
-            className="btn-primary"
-          >
-            Tentar Novamente
-          </button>
-        </div>
-      </div>
+      <ErrorBoundary 
+        error={error} 
+        message="Erro ao carregar análises" 
+        onRetry={refetchTrend}
+      />
     );
   }
 
+  const actions = (
+    <>
+      <select
+        value={timeRange}
+        onChange={(e) => setTimeRange(e.target.value)}
+        className="select-field"
+      >
+        <option value="3months">Últimos 3 meses</option>
+        <option value="6months">Últimos 6 meses</option>
+        <option value="1year">Último ano</option>
+      </select>
+      
+      <button 
+        onClick={refetchTrend}
+        className="btn-secondary flex items-center"
+      >
+        <RefreshCw className="w-4 h-4 mr-2" />
+        Atualizar
+      </button>
+      
+      <button className="btn-primary flex items-center">
+        <Download className="w-4 h-4 mr-2" />
+        Exportar
+      </button>
+    </>
+  );
+
   return (
     <div className="p-6">
-      <div className="mb-8">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Análises</h1>
-            <p className="text-gray-600 mt-2">Análise detalhada das métricas de aquisição de clínicas</p>
-          </div>
-          
-          <div className="flex gap-3">
-            <select
-              value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            >
-              <option value="3months">Últimos 3 meses</option>
-              <option value="6months">Últimos 6 meses</option>
-              <option value="1year">Último ano</option>
-            </select>
-            
-            <button 
-              onClick={fetchAnalyticsData}
-              className="btn-secondary flex items-center"
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Atualizar
-            </button>
-            
-            <button className="btn-primary flex items-center">
-              <Download className="w-4 h-4 mr-2" />
-              Exportar
-            </button>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Análises"
+        subtitle="Análise detalhada das métricas de aquisição de clínicas"
+        actions={actions}
+      />
 
       {/* Conversion Trend Chart */}
       <div className="card mb-8">
@@ -147,24 +102,24 @@ const Analytics = () => {
                 name === 'conversion_rate' ? 'Taxa de Conversão' : 'Registros'
               ]}
             />
-            <Line 
-              yAxisId="left"
-              type="monotone" 
-              dataKey="conversion_rate" 
-              stroke="#0ea5e9" 
-              strokeWidth={3}
-              dot={{ fill: '#0ea5e9', strokeWidth: 2, r: 4 }}
-              name="Taxa de Conversão"
-            />
-            <Line 
-              yAxisId="right"
-              type="monotone" 
-              dataKey="registrations" 
-              stroke="#10b981" 
-              strokeWidth={3}
-              dot={{ fill: '#10b981', strokeWidth: 2, r: 4 }}
-              name="Registros"
-            />
+              <Line 
+                yAxisId="left"
+                type="monotone" 
+                dataKey="conversion_rate" 
+                stroke={CHART_COLORS.PRIMARY} 
+                strokeWidth={3}
+                dot={{ fill: CHART_COLORS.PRIMARY, strokeWidth: 2, r: 4 }}
+                name="Taxa de Conversão"
+              />
+              <Line 
+                yAxisId="right"
+                type="monotone" 
+                dataKey="registrations" 
+                stroke={CHART_COLORS.SUCCESS} 
+                strokeWidth={3}
+                dot={{ fill: CHART_COLORS.SUCCESS, strokeWidth: 2, r: 4 }}
+                name="Registros"
+              />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -177,7 +132,7 @@ const Analytics = () => {
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
-                data={activityBreakdown}
+                data={ACTIVITY_BREAKDOWN}
                 cx="50%"
                 cy="50%"
                 innerRadius={60}
@@ -185,7 +140,7 @@ const Analytics = () => {
                 paddingAngle={5}
                 dataKey="value"
               >
-                {activityBreakdown.map((entry, index) => (
+                {ACTIVITY_BREAKDOWN.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
@@ -200,7 +155,7 @@ const Analytics = () => {
         <div className="card">
           <h3 className="text-lg font-semibold text-gray-900 mb-6">Distribuição da Velocidade de Conversão</h3>
           <div className="space-y-4">
-            {conversionSpeedData.map((item, index) => (
+            {CONVERSION_SPEED_DATA.map((item, index) => (
               <div key={index}>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium text-gray-700">{item.range}</span>

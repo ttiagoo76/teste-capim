@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { createContext, useContext, useState } from 'react';
+import { useMultipleApi } from '../hooks/useApi';
+import { API_ENDPOINTS } from '../utils/constants';
 
 const DataContext = createContext();
 
@@ -12,14 +13,6 @@ export const useData = () => {
 };
 
 export const DataProvider = ({ children }) => {
-  const [data, setData] = useState({
-    summary: null,
-    clinics: [],
-    metrics: null,
-    loading: true,
-    error: null
-  });
-
   const [filters, setFilters] = useState({
     dateRange: 'all',
     region: 'all',
@@ -27,49 +20,24 @@ export const DataProvider = ({ children }) => {
     subscriptionStatus: 'all'
   });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const endpoints = [
+    { key: 'summary', endpoint: API_ENDPOINTS.SUMMARY },
+    { key: 'metrics', endpoint: API_ENDPOINTS.METRICS_MONTHLY },
+    { key: 'regional', endpoint: API_ENDPOINTS.METRICS_REGIONAL },
+    { key: 'clinics', endpoint: `${API_ENDPOINTS.CLINICS}?limit=100` }
+  ];
 
-  const fetchData = async () => {
-    try {
-      setData(prev => ({ ...prev, loading: true, error: null }));
-      
-      console.log('Fetching data from API...');
-      
-      // Fetch data from the actual API
-      const [summaryResponse, metricsResponse, regionalResponse, clinicsResponse] = await Promise.all([
-        axios.get('http://localhost:8000/api/summary'),
-        axios.get('http://localhost:8000/api/metrics/monthly'),
-        axios.get('http://localhost:8000/api/metrics/regional'),
-        axios.get('http://localhost:8000/api/clinics?limit=100')
-      ]);
+  const { data: apiData, loading, error, refetch } = useMultipleApi(endpoints);
 
-      console.log('API responses:', {
-        summary: summaryResponse.data,
-        metrics: metricsResponse.data,
-        regional: regionalResponse.data,
-        clinics: clinicsResponse.data
-      });
-
-      setData({
-        summary: summaryResponse.data,
-        clinics: clinicsResponse.data.clinics || [],
-        metrics: {
-          monthly_acquisition: metricsResponse.data || [],
-          regional_breakdown: regionalResponse.data || []
-        },
-        loading: false,
-        error: null
-      });
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      setData(prev => ({
-        ...prev,
-        loading: false,
-        error: error.response?.data?.detail || error.message || 'Erro ao carregar dados'
-      }));
-    }
+  const data = {
+    summary: apiData.summary || null,
+    clinics: apiData.clinics?.clinics || [],
+    metrics: {
+      monthly_acquisition: apiData.metrics || [],
+      regional_breakdown: apiData.regional || []
+    },
+    loading,
+    error
   };
 
   const updateFilters = (newFilters) => {
@@ -80,7 +48,7 @@ export const DataProvider = ({ children }) => {
     data,
     filters,
     updateFilters,
-    fetchData
+    fetchData: refetch
   };
 
   return (

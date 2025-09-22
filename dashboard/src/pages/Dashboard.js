@@ -1,53 +1,50 @@
 import React from 'react';
 import { useData } from '../context/DataContext';
 import MetricCard from '../components/MetricCard';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorBoundary from '../components/common/ErrorBoundary';
+import PageHeader from '../components/common/PageHeader';
 import { 
   Users, 
   TrendingUp, 
   Clock,
-  CheckCircle,
-  XCircle
+  CheckCircle
 } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { formatPercentage } from '../utils/formatters';
 
 const Dashboard = () => {
-  const { data, loading, error } = useData();
-
-  console.log('Dashboard render:', { data, loading, error });
+  const { data, loading, error, fetchData } = useData();
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando dashboard...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Carregando dashboard..." />;
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <XCircle className="w-12 h-12 text-red-500 mx-auto" />
-          <p className="mt-4 text-red-600">Erro ao carregar dados: {error}</p>
-        </div>
-      </div>
+      <ErrorBoundary 
+        error={error} 
+        message="Erro ao carregar dados" 
+        onRetry={fetchData}
+      />
     );
   }
 
   const { summary, metrics } = data;
 
+  if (!summary) {
+    return <ErrorBoundary error="Dados não disponíveis" />;
+  }
+
   const conversionRate = summary.estatisticas_assinatura.taxa_conversao;
-  const conversionRatePercent = (conversionRate * 100).toFixed(1);
+  const conversionRatePercent = formatPercentage(conversionRate);
 
   return (
     <div className="p-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard de Aquisição de Clínicas</h1>
-        <p className="text-gray-600 mt-2">Monitore registros, períodos de teste e conversões de clínicas</p>
-      </div>
+      <PageHeader
+        title="Dashboard de Aquisição de Clínicas"
+        subtitle="Monitore registros, períodos de teste e conversões de clínicas"
+      />
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

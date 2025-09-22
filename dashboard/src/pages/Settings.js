@@ -1,13 +1,14 @@
 import React from 'react';
+import PageHeader from '../components/common/PageHeader';
 import { Settings as SettingsIcon, User, Bell, Shield, Database } from 'lucide-react';
 
 const Settings = () => {
   return (
     <div className="p-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Configurações</h1>
-        <p className="text-gray-600 mt-2">Gerencie as configurações da sua conta e preferências</p>
-      </div>
+      <PageHeader
+        title="Configurações"
+        subtitle="Gerencie as configurações da sua conta e preferências"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Profile Settings */}
@@ -23,7 +24,7 @@ const Settings = () => {
               </label>
               <input
                 type="text"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="input-field"
                 placeholder="Seu nome"
               />
             </div>
@@ -33,7 +34,7 @@ const Settings = () => {
               </label>
               <input
                 type="email"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="input-field"
                 placeholder="seu@email.com"
               />
             </div>
@@ -108,7 +109,7 @@ const Settings = () => {
               </label>
               <input
                 type="password"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="input-field"
                 placeholder="••••••••"
               />
             </div>
@@ -118,7 +119,7 @@ const Settings = () => {
               </label>
               <input
                 type="password"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="input-field"
                 placeholder="••••••••"
               />
             </div>

@@ -1,79 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useData } from '../context/DataContext';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorBoundary from '../components/common/ErrorBoundary';
+import PageHeader from '../components/common/PageHeader';
+import StatusBadge from '../components/common/StatusBadge';
+import { useDebounce } from '../hooks/useDebounce';
 import { Search, Filter, Download, Eye } from 'lucide-react';
+import { formatDate, formatConversionDays } from '../utils/formatters';
 
 const Clinics = () => {
-  const { data, loading, error } = useData();
+  const { data, loading, error, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
 
+  // Debounce search term for better performance
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
   const clinics = data.clinics || [];
 
-  const filteredClinics = clinics.filter(clinic => {
-    const matchesSearch = clinic.clinic_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         clinic.city.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = selectedStatus === 'all' || clinic.trial_status === selectedStatus;
-    return matchesSearch && matchesStatus;
-  });
-
-  const getStatusBadge = (status) => {
-    const statusConfig = {
-      'not_started': { color: 'bg-gray-100 text-gray-800', label: 'Não Iniciado' },
-      'active': { color: 'bg-blue-100 text-blue-800', label: 'Ativo' },
-      'completed': { color: 'bg-green-100 text-green-800', label: 'Concluído' }
-    };
-    
-    const config = statusConfig[status] || statusConfig['not_started'];
-    return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
-        {config.label}
-      </span>
-    );
-  };
-
-  const getSubscriptionBadge = (status) => {
-    const statusConfig = {
-      'none': { color: 'bg-gray-100 text-gray-800', label: 'Sem Assinatura' },
-      'active': { color: 'bg-green-100 text-green-800', label: 'Ativa' },
-      'cancelled': { color: 'bg-red-100 text-red-800', label: 'Cancelada' }
-    };
-    
-    const config = statusConfig[status] || statusConfig['none'];
-    return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
-        {config.label}
-      </span>
-    );
-  };
+  const filteredClinics = useMemo(() => {
+    return clinics.filter(clinic => {
+      const matchesSearch = clinic.clinic_id.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                           clinic.city.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
+      const matchesStatus = selectedStatus === 'all' || clinic.trial_status === selectedStatus;
+      return matchesSearch && matchesStatus;
+    });
+  }, [clinics, debouncedSearchTerm, selectedStatus]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando clínicas...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Carregando clínicas..." />;
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="w-12 h-12 text-red-500 mx-auto mb-4">⚠️</div>
-          <p className="text-red-600 mb-4">Erro ao carregar clínicas: {error}</p>
-        </div>
-      </div>
+      <ErrorBoundary 
+        error={error} 
+        message="Erro ao carregar clínicas" 
+        onRetry={fetchData}
+      />
     );
   }
 
   return (
     <div className="p-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Clínicas</h1>
-        <p className="text-gray-600 mt-2">Gerencie e monitore dados das clínicas</p>
-      </div>
+      <PageHeader
+        title="Clínicas"
+        subtitle="Gerencie e monitore dados das clínicas"
+      />
 
       {/* Filters and Search */}
       <div className="card mb-6">
@@ -86,7 +59,7 @@ const Clinics = () => {
                 placeholder="Buscar clínicas..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input-field pl-10"
               />
             </div>
           </div>
@@ -95,7 +68,7 @@ const Clinics = () => {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="select-field"
             >
               <option value="all">Todos os Status</option>
               <option value="not_started">Não Iniciado</option>
@@ -122,30 +95,14 @@ const Clinics = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Clínica
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Localização
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Registro
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status do Teste
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Assinatura
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Atividades
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Conversão
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Ações
-                </th>
+                <th className="table-header">Clínica</th>
+                <th className="table-header">Localização</th>
+                <th className="table-header">Registro</th>
+                <th className="table-header">Status do Teste</th>
+                <th className="table-header">Assinatura</th>
+                <th className="table-header">Atividades</th>
+                <th className="table-header">Conversão</th>
+                <th className="table-header">Ações</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -162,21 +119,21 @@ const Clinics = () => {
                     <div className="text-sm text-gray-500">{clinic.region}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {clinic.registration_date ? new Date(clinic.registration_date).toLocaleDateString('pt-BR') : '-'}
+                    {formatDate(clinic.registration_date)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusBadge(clinic.trial_status)}
+                    <StatusBadge status={clinic.trial_status} type="trial" />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {getSubscriptionBadge(clinic.subscription_status)}
+                    <StatusBadge status={clinic.subscription_status} type="subscription" />
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="table-cell">
                     {clinic.total_activities}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {clinic.conversion_days ? `${clinic.conversion_days} dias` : '-'}
+                  <td className="table-cell">
+                    {formatConversionDays(clinic.conversion_days)}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td className="table-cell font-medium">
                     <button className="text-blue-600 hover:text-blue-900 flex items-center">
                       <Eye className="w-4 h-4 mr-1" />
                       Ver

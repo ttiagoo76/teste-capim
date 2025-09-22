@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { useMultipleApi } from '../hooks/useApi';
+import LoadingSpinner from '../components/common/LoadingSpinner';
+import ErrorBoundary from '../components/common/ErrorBoundary';
+import PageHeader from '../components/common/PageHeader';
 import { 
   BarChart, 
   Bar, 
@@ -9,62 +13,23 @@ import {
   Tooltip, 
   ResponsiveContainer,
   LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
-  ScatterChart,
-  Scatter
+  Line
 } from 'recharts';
-import { Calendar, Download, RefreshCw, TrendingUp, Users, Target, Zap } from 'lucide-react';
+import { Download, RefreshCw, TrendingUp, Users, Target, Zap } from 'lucide-react';
+import { API_ENDPOINTS, CHART_COLORS } from '../utils/constants';
 
 const AdvancedAnalytics = () => {
   const { data } = useData();
   const [selectedMetric, setSelectedMetric] = useState('conversion_rate');
   const [timeRange, setTimeRange] = useState('6months');
-  const [cohortData, setCohortData] = useState([]);
-  const [churnData, setChurnData] = useState([]);
-  const [predictiveData, setPredictiveData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchAdvancedAnalytics();
-  }, []);
+  const endpoints = [
+    { key: 'cohort', endpoint: API_ENDPOINTS.ANALYTICS_COHORT },
+    { key: 'churn', endpoint: API_ENDPOINTS.ANALYTICS_CHURN },
+    { key: 'predictive', endpoint: API_ENDPOINTS.ANALYTICS_PREDICTIVE }
+  ];
 
-  const fetchAdvancedAnalytics = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const [cohortResponse, churnResponse, predictiveResponse] = await Promise.all([
-        fetch('http://localhost:8000/api/analytics/cohort'),
-        fetch('http://localhost:8000/api/analytics/churn'),
-        fetch('http://localhost:8000/api/analytics/predictive')
-      ]);
-
-      if (cohortResponse.ok) {
-        const cohort = await cohortResponse.json();
-        setCohortData(cohort);
-      }
-
-      if (churnResponse.ok) {
-        const churn = await churnResponse.json();
-        setChurnData(churn);
-      }
-
-      if (predictiveResponse.ok) {
-        const predictive = await predictiveResponse.json();
-        setPredictiveData(predictive);
-      }
-
-    } catch (err) {
-      setError(err.message);
-      console.error('Error fetching advanced analytics:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: analyticsData, loading, error, refetch } = useMultipleApi(endpoints);
 
   // Mock data for demonstration
   const cohortAnalysisData = [
@@ -95,68 +60,53 @@ const AdvancedAnalytics = () => {
   ];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Carregando análises avançadas...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner message="Carregando análises avançadas..." />;
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="w-12 h-12 text-red-500 mx-auto mb-4">⚠️</div>
-          <p className="text-red-600 mb-4">Erro ao carregar análises: {error}</p>
-          <button 
-            onClick={fetchAdvancedAnalytics}
-            className="btn-primary"
-          >
-            Tentar Novamente
-          </button>
-        </div>
-      </div>
+      <ErrorBoundary 
+        error={error} 
+        message="Erro ao carregar análises" 
+        onRetry={refetch}
+      />
     );
   }
 
+  const actions = (
+    <>
+      <select
+        value={timeRange}
+        onChange={(e) => setTimeRange(e.target.value)}
+        className="select-field"
+      >
+        <option value="3months">Últimos 3 meses</option>
+        <option value="6months">Últimos 6 meses</option>
+        <option value="1year">Último ano</option>
+      </select>
+      
+      <button 
+        onClick={refetch}
+        className="btn-secondary flex items-center"
+      >
+        <RefreshCw className="w-4 h-4 mr-2" />
+        Atualizar
+      </button>
+      
+      <button className="btn-primary flex items-center">
+        <Download className="w-4 h-4 mr-2" />
+        Exportar
+      </button>
+    </>
+  );
+
   return (
     <div className="p-6">
-      <div className="mb-8">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Análises Avançadas</h1>
-            <p className="text-gray-600 mt-2">Análise profunda de comportamento, coorte e métricas preditivas</p>
-          </div>
-          
-          <div className="flex gap-3">
-            <select
-              value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="3months">Últimos 3 meses</option>
-              <option value="6months">Últimos 6 meses</option>
-              <option value="1year">Último ano</option>
-            </select>
-            
-            <button 
-              onClick={fetchAdvancedAnalytics}
-              className="btn-secondary flex items-center"
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Atualizar
-            </button>
-            
-            <button className="btn-primary flex items-center">
-              <Download className="w-4 h-4 mr-2" />
-              Exportar
-            </button>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Análises Avançadas"
+        subtitle="Análise profunda de comportamento, coorte e métricas preditivas"
+        actions={actions}
+      />
 
       {/* Key Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -219,11 +169,11 @@ const AdvancedAnalytics = () => {
               <XAxis dataKey="cohort" />
               <YAxis />
               <Tooltip />
-              <Bar dataKey="week_0" fill="#0ea5e9" name="Semana 0" />
-              <Bar dataKey="week_1" fill="#22c55e" name="Semana 1" />
-              <Bar dataKey="week_2" fill="#f59e0b" name="Semana 2" />
-              <Bar dataKey="week_3" fill="#ef4444" name="Semana 3" />
-              <Bar dataKey="week_4" fill="#8b5cf6" name="Semana 4" />
+              <Bar dataKey="week_0" fill={CHART_COLORS.PRIMARY} name="Semana 0" />
+              <Bar dataKey="week_1" fill={CHART_COLORS.SUCCESS} name="Semana 1" />
+              <Bar dataKey="week_2" fill={CHART_COLORS.WARNING} name="Semana 2" />
+              <Bar dataKey="week_3" fill={CHART_COLORS.DANGER} name="Semana 3" />
+              <Bar dataKey="week_4" fill={CHART_COLORS.PURPLE} name="Semana 4" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -236,7 +186,7 @@ const AdvancedAnalytics = () => {
               <XAxis type="number" domain={[0, 100]} />
               <YAxis dataKey="stage" type="category" width={120} />
               <Tooltip formatter={(value) => [`${value}%`, 'Percentual']} />
-              <Bar dataKey="percentage" fill="#0ea5e9" />
+              <Bar dataKey="percentage" fill={CHART_COLORS.PRIMARY} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -255,14 +205,14 @@ const AdvancedAnalytics = () => {
               <Line 
                 type="monotone" 
                 dataKey="churn_rate" 
-                stroke="#ef4444" 
+                stroke={CHART_COLORS.DANGER} 
                 strokeWidth={2}
                 name="Taxa de Churn"
               />
               <Line 
                 type="monotone" 
                 dataKey="retention_rate" 
-                stroke="#22c55e" 
+                stroke={CHART_COLORS.SUCCESS} 
                 strokeWidth={2}
                 name="Taxa de Retenção"
               />

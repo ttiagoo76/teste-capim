@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 const MetricCard = ({ 
@@ -43,4 +43,4 @@ const MetricCard = ({
   );
 };
 
-export default MetricCard;
+export default memo(MetricCard);
