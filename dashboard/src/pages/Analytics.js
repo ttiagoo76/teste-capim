@@ -18,12 +18,10 @@ import {
   Pie,
   Cell
 } from 'recharts';
-import { Download, RefreshCw } from 'lucide-react';
 import { API_ENDPOINTS, ACTIVITY_BREAKDOWN, CONVERSION_SPEED_DATA, CHART_COLORS } from '../utils/constants';
 
 const Analytics = () => {
   const { data } = useData();
-  const [timeRange, setTimeRange] = useState('6months');
   
   const { 
     data: conversionTrendData, 
@@ -49,32 +47,7 @@ const Analytics = () => {
     );
   }
 
-  const actions = (
-    <>
-      <select
-        value={timeRange}
-        onChange={(e) => setTimeRange(e.target.value)}
-        className="select-field"
-      >
-        <option value="3months">Últimos 3 meses</option>
-        <option value="6months">Últimos 6 meses</option>
-        <option value="1year">Último ano</option>
-      </select>
-      
-      <button 
-        onClick={refetchTrend}
-        className="btn-secondary flex items-center"
-      >
-        <RefreshCw className="w-4 h-4 mr-2" />
-        Atualizar
-      </button>
-      
-      <button className="btn-primary flex items-center">
-        <Download className="w-4 h-4 mr-2" />
-        Exportar
-      </button>
-    </>
-  );
+  const actions = null;
 
   return (
     <div className="p-6">

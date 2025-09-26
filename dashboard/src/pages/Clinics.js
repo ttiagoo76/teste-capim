@@ -5,7 +5,7 @@ import ErrorBoundary from '../components/common/ErrorBoundary';
 import PageHeader from '../components/common/PageHeader';
 import StatusBadge from '../components/common/StatusBadge';
 import { useDebounce } from '../hooks/useDebounce';
-import { Search, Filter, Download, Eye } from 'lucide-react';
+import { Search, Eye } from 'lucide-react';
 import { formatDate, formatConversionDays } from '../utils/formatters';
 
 const Clinics = () => {
@@ -78,15 +78,6 @@ const Clinics = () => {
               <option value="completed">Concluído</option>
             </select>
             
-            <button className="btn-secondary flex items-center">
-              <Filter className="w-4 h-4 mr-2" />
-              Mais Filtros
-            </button>
-            
-            <button className="btn-primary flex items-center">
-              <Download className="w-4 h-4 mr-2" />
-              Exportar
-            </button>
           </div>
         </div>
       </div>
