@@ -11,6 +11,8 @@ import { formatDate, formatConversionDays } from '../utils/formatters';
 const Clinics = () => {
   const { data, loading, error, fetchData } = useData();
   const [searchTerm, setSearchTerm] = useState('');
+  console.log({data});
+  console.log({searchTerm});
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   // Debounce search term for better performance
@@ -20,8 +22,8 @@ const Clinics = () => {
 
   const filteredClinics = useMemo(() => {
     return clinics.filter(clinic => {
-      const matchesSearch = clinic.clinic_id.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-                           clinic.city.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
+      const matchesSearch = (clinic.clinic_id && String(clinic.clinic_id).toLowerCase().includes(debouncedSearchTerm.toLowerCase())) ||
+                           (clinic.city && String(clinic.city).toLowerCase().includes(debouncedSearchTerm.toLowerCase()));
       const matchesStatus = selectedStatus === 'all' || clinic.trial_status === selectedStatus;
       return matchesSearch && matchesStatus;
     });

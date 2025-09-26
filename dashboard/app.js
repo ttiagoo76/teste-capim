@@ -441,9 +441,9 @@ function filterClinics() {
     
     const filteredClinics = appState.data.clinics.filter(clinic => {
         // Fix field names to match API response
-        const matchesSearch = (clinic.id_clinica && clinic.id_clinica.toLowerCase().includes(searchTerm)) ||
-                             (clinic.cidade && clinic.cidade.toLowerCase().includes(searchTerm)) ||
-                             (clinic.estado && clinic.estado.toLowerCase().includes(searchTerm));
+        const matchesSearch = (clinic.id_clinica && String(clinic.id_clinica).toLowerCase().includes(searchTerm)) ||
+                             (clinic.cidade && String(clinic.cidade).toLowerCase().includes(searchTerm)) ||
+                             (clinic.estado && String(clinic.estado).toLowerCase().includes(searchTerm));
         
         const matchesStatus = statusFilter === 'all' || clinic.status_teste === statusFilter;
         
