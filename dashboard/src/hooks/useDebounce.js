@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { performanceUtils } from '../config/performance';
 
 /**
  * Hook para debounce de valores
@@ -11,14 +10,12 @@ export const useDebounce = (value, delay = 300) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
-    const handler = performanceUtils.debounce(() => {
+    const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);
 
-    handler();
-
     return () => {
-      handler.cancel?.();
+      clearTimeout(handler);
     };
   }, [value, delay]);
 
