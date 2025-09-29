@@ -216,36 +216,7 @@ const Clinics = () => {
                   </div>
                 </th>
                 
-                {/* Localização */}
-                <th className="table-header cursor-pointer" onClick={() => handleSort('city')}>
-                  <div className="flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    Cidade
-                    {sortField === 'city' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
                 
-                <th className="table-header cursor-pointer" onClick={() => handleSort('state')}>
-                  <div className="flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    Estado
-                    {sortField === 'state' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
-                
-                <th className="table-header cursor-pointer" onClick={() => handleSort('region')}>
-                  <div className="flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    Região
-                    {sortField === 'region' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
                 
                 {/* Teste */}
                 <th className="table-header cursor-pointer" onClick={() => handleSort('trial_duration_days')}>
@@ -390,36 +361,7 @@ const Clinics = () => {
                   </div>
                 </th>
                 
-                {/* Conversão */}
-                <th className="table-header cursor-pointer" onClick={() => handleSort('converted_to_subscription')}>
-                  <div className="flex items-center">
-                    <Target className="w-4 h-4 mr-1" />
-                    Convertido
-                    {sortField === 'converted_to_subscription' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
                 
-                <th className="table-header cursor-pointer" onClick={() => handleSort('conversion_days')}>
-                  <div className="flex items-center">
-                    <Clock className="w-4 h-4 mr-1" />
-                    Dias Conversão
-                    {sortField === 'conversion_days' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
-                
-                <th className="table-header cursor-pointer" onClick={() => handleSort('conversion_rate_tier')}>
-                  <div className="flex items-center">
-                    <BarChart3 className="w-4 h-4 mr-1" />
-                    Tier Conversão
-                    {sortField === 'conversion_rate_tier' && (
-                      sortDirection === 'asc' ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />
-                    )}
-                  </div>
-                </th>
                 
                 {/* Status */}
                 <th className="table-header cursor-pointer" onClick={() => handleSort('is_eligible_for_analysis')}>
@@ -503,18 +445,7 @@ const Clinics = () => {
                     {formatBoolean(clinic.is_chain_clinic)}
                   </td>
                   
-                  {/* Localização */}
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {clinic.city || '-'}
-                  </td>
                   
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {clinic.state || '-'}
-                  </td>
-                  
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {clinic.region || '-'}
-                  </td>
                   
                   {/* Teste */}
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -575,18 +506,7 @@ const Clinics = () => {
                     {formatDateTime(clinic.last_activity_date)}
                   </td>
                   
-                  {/* Conversão */}
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatBoolean(clinic.converted_to_subscription)}
-                  </td>
                   
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatConversionDays(clinic.conversion_days)}
-                  </td>
-                  
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatConversionRateTier(clinic.conversion_rate_tier)}
-                  </td>
                   
                   {/* Status */}
                   <td className="px-6 py-4 whitespace-nowrap">

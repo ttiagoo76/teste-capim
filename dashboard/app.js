@@ -388,10 +388,6 @@ function updateClinicsTable() {
                     <div class="text-sm text-gray-500">ID: ${clinic.id_clinica}</div>
                 </div>
             </td>
-            <td>
-                <div class="text-sm">${clinic.cidade}, ${clinic.estado}</div>
-                <div class="text-sm text-gray-500">${clinic.regiao}</div>
-            </td>
             <td class="text-sm">
                 ${clinic.data_registro ? new Date(clinic.data_registro).toLocaleDateString('pt-BR') : '-'}
             </td>
@@ -402,13 +398,6 @@ function updateClinicsTable() {
                 ${getStatusBadge(clinic.status_assinatura, 'subscription')}
             </td>
             <td class="text-sm">${clinic.total_atividades || 0}</td>
-            <td class="text-sm">${clinic.dias_conversao ? `${clinic.dias_conversao} dias` : '-'}</td>
-            <td class="text-sm">
-                <button class="text-blue-600 hover:text-blue-900 flex items-center">
-                    <i class="fas fa-eye mr-1"></i>
-                    Ver
-                </button>
-            </td>
         </tr>
     `).join('');
     
